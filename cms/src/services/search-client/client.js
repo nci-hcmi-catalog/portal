@@ -2,6 +2,10 @@ import { defaultProvider } from '@aws-sdk/credential-provider-node';
 import { Client } from '@opensearch-project/opensearch';
 import { AwsSigv4Signer } from '@opensearch-project/opensearch/aws';
 
+import getLogger from './../../logger.js';
+
+const logger = getLogger('OpenSearch Client');
+
 const getClient = (pm2config) => {
   const node = process.env.ES_URL || pm2config?.ES_URL || 'http://localhost:9200';
   const authType = process.env.SEARCH_ENGINE_AUTH_TYPE || pm2config?.SEARCH_ENGINE_AUTH_TYPE || '';
@@ -37,7 +41,6 @@ const getClient = (pm2config) => {
         },
         'OpenSearch Client Error',
       );
-      throw err;
     }
   });
 
