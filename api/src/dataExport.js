@@ -147,7 +147,7 @@ dataExportRouter.post('/models', async (req, res) => {
         res.end();
       })
       .on('finish', () => {
-        logger.info(console.timeEnd('download'));
+        console.timeEnd('download');
       });
   } catch (error) {
     logger.error(error, 'Failure exporting model TSV');
