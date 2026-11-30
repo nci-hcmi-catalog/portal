@@ -41,7 +41,7 @@ dataExportRouter.post('/models', async (req, res) => {
     const genomicVariantData = {};
     const clinicalVariantData = {};
 
-    logger.time('download');
+    console.time('download');
 
     /**
      * Collect Variant Data for all models, filtered by sqon
@@ -147,7 +147,7 @@ dataExportRouter.post('/models', async (req, res) => {
         res.end();
       })
       .on('finish', () => {
-        logger.timeEnd('download');
+        logger.info(console.timeEnd('download'));
       });
   } catch (error) {
     logger.error(error, 'Failure exporting model TSV');
