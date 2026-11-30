@@ -1,6 +1,6 @@
+import { defaultProvider } from '@aws-sdk/credential-provider-node';
 import { Client } from '@opensearch-project/opensearch';
 import { AwsSigv4Signer } from '@opensearch-project/opensearch/aws';
-import { defaultProvider } from '@aws-sdk/credential-provider-node';
 
 const getClient = (pm2config) => {
   const node = process.env.ES_URL || pm2config?.ES_URL || 'http://localhost:9200';
@@ -12,19 +12,35 @@ const getClient = (pm2config) => {
   const username = process.env.ES_USER || pm2config?.ES_USER || '';
   const password = process.env.ES_PASS || pm2config?.ES_PASS || '';
 
-  return authType === 'aws'
-    ? new Client({
-        ...AwsSigv4Signer({
-          region,
-          service,
-          getCredentials: () => defaultProvider()(),
-        }),
-        node,
-      })
-    : new Client({
-        node,
-        auth: username ? { username, password } : undefined,
-      });
+  const esClient =
+    authType === 'aws'
+      ? new Client({
+          ...AwsSigv4Signer({
+            region,
+            service,
+            getCredentials: () => defaultProvider()(),
+          }),
+          node,
+        })
+      : new Client({
+          node,
+          auth: username ? { username, password } : undefined,
+        });
+
+  esClient.on('response', (err, result) => {
+    if (err) {
+      logger.error(
+        {
+          message: err.message,
+          statusCode: err?.statusCode,
+          meta: err?.meta,
+        },
+        'OpenSearch Client Error',
+      );
+    }
+  });
+
+  return esClient;
 };
 
 export default getClient;

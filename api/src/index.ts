@@ -61,6 +61,11 @@ const __dirname = dirname(__filename);
 // Server Configuration
 app.use(
   pinoHttp({
+    customLogLevel: (_req, res, err) => {
+      if (err || res.statusCode >= 500) return 'error';
+      if (res.statusCode >= 400) return 'warn';
+      return 'info';
+    },
     transport: {
       target: 'pino-pretty',
       options: {

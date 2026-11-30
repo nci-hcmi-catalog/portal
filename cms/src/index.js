@@ -84,6 +84,11 @@ const userRouter = express.Router();
 app.use(
   pinoHttp({
     customProps: (req) => ({ user: getLoggedInUser(req).user_email }),
+    customLogLevel: (_req, res, err) => {
+      if (err || res.statusCode >= 500) return 'error';
+      if (res.statusCode >= 400) return 'warn';
+      return 'info';
+    },
     transport: {
       target: 'pino-pretty',
       options: {
