@@ -32,6 +32,11 @@ const http = new Server(app);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+process.on('uncaughtException', (err, origin) => {
+  logger.error(err, 'Uncaught Exception', origin);
+  process.exit(1);
+});
+
 app.use(helmet());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
