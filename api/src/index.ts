@@ -17,6 +17,7 @@ import facetsConfigFile from '../../elasticsearch/arranger_metadata/facets.json'
 import matchboxConfigFile from '../../elasticsearch/arranger_metadata/matchbox.json' with { type: 'json' };
 import tableConfigFile from '../../elasticsearch/arranger_metadata/table.json' with { type: 'json' };
 
+import pinoHttp from 'pino-http';
 import dataExportRouter from './dataExport.js';
 import healthRouter from './health.js';
 import lastUpdatedRouter from './lastUpdated.js';
@@ -42,6 +43,17 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(expressSanitizer()); // each route is responsible for sanitization
 app.use(cors());
+app.use(
+  pinoHttp({
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        translateTime: 'SYS:standard',
+        colorize: true,
+      },
+    },
+  }),
+);
 
 // Swagger
 app.use('/api-docs', (req, res) => {

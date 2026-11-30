@@ -7,7 +7,7 @@ import helmet from 'helmet';
 import { Server } from 'http';
 import methodOverride from 'method-override';
 import mongoose from 'mongoose';
-import pino from 'pino-http';
+import pinoHttp from 'pino-http';
 
 import pm2Config from './../pm2.config.js';
 
@@ -98,7 +98,18 @@ if (process.env.AUTH_ENABLED !== 'false') {
     next();
   });
 }
-app.use(pino({ customProps: (req) => ({ user: getLoggedInUser(req).user_email }) }));
+app.use(
+  pinoHttp({
+    customProps: (req) => ({ user: getLoggedInUser(req).user_email }),
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        translateTime: 'SYS:standard',
+        colorize: true,
+      },
+    },
+  }),
+);
 
 // configure endpoints
 restify(modelRouter, Model, {
