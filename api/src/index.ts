@@ -3,7 +3,7 @@ import type { ConfigsObject, ExtendedConfigs, FacetsConfigs, MatchBoxConfigs, Ta
 import 'babel-polyfill';
 import bodyParser from 'body-parser';
 import cors from 'cors';
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import expressSanitizer from 'express-sanitizer';
 import helmet from 'helmet';
 import { Server } from 'http';
@@ -26,23 +26,39 @@ import pm2 from './pm2.ts';
 import searchRouter from './search.js';
 import getClient from './services/searchClient.ts';
 
+// Logging & Error Handling
 const logger = getLogger('API root');
-const port = process.env.PORT || 5050;
-const app = express();
-const http = new Server(app);
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const errorHandler = (err: unknown, req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  const statusCode = err?.statusCode || 500;
+  logger.error(err); 
+  res.status(statusCode).json({
+    status: 'error',
+    message: err?.message || 'Internal Server Error',
+  });
+};
+
+process.on('unhandledRejection', (reason, promise) => {
+  const err = reason instanceof Error ? { err: reason } : { reason };
+  logger.error(err, `Unhandled Rejection`, promise);
+  process.exit(1);
+});
 
 process.on('uncaughtException', (err, origin) => {
   logger.error(err, 'Uncaught Exception', origin);
   process.exit(1);
 });
 
-app.use(helmet());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(expressSanitizer()); // each route is responsible for sanitization
-app.use(cors());
+// Express Server
+const port = process.env.PORT || 5050;
+const app = express();
+const http = new Server(app);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Server Configuration
 app.use(
   pinoHttp({
     transport: {
@@ -54,6 +70,11 @@ app.use(
     },
   }),
 );
+app.use(helmet());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(expressSanitizer()); // each route is responsible for sanitization
+app.use(cors());
 
 // Swagger
 app.use('/api-docs', (req, res) => {
@@ -69,10 +90,8 @@ const extendedConfigs = extendedConfigFile['extended'] as ExtendedConfigs[];
 const facetConfigs: FacetsConfigs = facetsConfigFile['facets'];
 const matchboxConfigs: MatchBoxConfigs[] = matchboxConfigFile['matchbox'];
 const tableConfigs: TableConfigs = tableConfigFile['table'];
-
 const disableGraphQLIntrospection = process.env.DISABLE_GRAPHQL_INTROSPECTION === 'true' || pm2.DISABLE_GRAPHQL_INTROSPECTION || false;
 const esHost = process.env.ES_HOST || pm2.ES_URL || 'http://localhost:9200';
-
 const configs: Partial<ConfigsObject<ArrangerBaseContext>> = {
   ...baseConfig,
   disableGraphQLIntrospection,
@@ -85,7 +104,6 @@ const configs: Partial<ConfigsObject<ArrangerBaseContext>> = {
   maxDepth: 10,
   table: tableConfigs
 };
-
 const esClient = getClient(pm2);
 
 ArrangerRouter({ configs, esClient: wrapOpenSearchClient(esClient) }).then((router) => {
@@ -94,6 +112,8 @@ ArrangerRouter({ configs, esClient: wrapOpenSearchClient(esClient) }).then((rout
   app.use('/health', healthRouter);
   app.use('/search', searchRouter);
   app.use('/export', dataExportRouter);
+  // Express Error Middleware must be last: https://expressjs.com/en/4x/guide/error-handling/
+  app.use(errorHandler);
 
   http.listen(port, async () => {
     logger.info({ port }, 'API Started!');
