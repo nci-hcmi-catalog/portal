@@ -1,8 +1,8 @@
-import express from 'express';
-import bodyParser from 'body-parser';
-import expressSanitizer from 'express-sanitizer';
 import { dataStream } from '@overture-stack/arranger-graphql-router/download';
 import { getAllData } from '@overture-stack/arranger-graphql-router/utils';
+import bodyParser from 'body-parser';
+import express from 'express';
+import expressSanitizer from 'express-sanitizer';
 import JSZip from 'jszip';
 import map from 'map-stream';
 import through2 from 'through2';
@@ -41,7 +41,7 @@ dataExportRouter.post('/models', async (req, res) => {
     const genomicVariantData = {};
     const clinicalVariantData = {};
 
-    console.time('download');
+    logger.time('download');
 
     /**
      * Collect Variant Data for all models, filtered by sqon
@@ -147,7 +147,7 @@ dataExportRouter.post('/models', async (req, res) => {
         res.end();
       })
       .on('finish', () => {
-        console.timeEnd('download');
+        logger.timeEnd('download');
       });
   } catch (error) {
     logger.error(error, 'Failure exporting model TSV');

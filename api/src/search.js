@@ -1,12 +1,14 @@
 import express from 'express';
 import _ from 'lodash';
 
+import getLogger from './logger.js';
 import pm2 from './pm2.ts';
 import getClient from './services/searchClient.ts';
 
 const GENES_INDEX = 'genes';
 const VARIANTS_INDEX = 'genomic_variants';
 
+const logger = getLogger('geneSearchRouter');
 const geneSearchRouter = express.Router();
 
 const removeTroubleChars = (input) => {
@@ -17,7 +19,7 @@ geneSearchRouter.get('/gene', async (req, res) => {
   try {
     const { q } = req.query;
     if (!q) {
-      console.log('Could not search genes, invalid query term provided:', q);
+      logger.error('Could not search genes, invalid query term provided:', q);
       res.status(400).send(`Could not search genes, no query term provided.`);
       return;
     }
@@ -38,7 +40,7 @@ geneSearchRouter.get('/gene', async (req, res) => {
     const genes = _.get(response, 'body.hits.hits', []).map((i) => i._source);
     res.status(200).json({ genes });
   } catch (err) {
-    console.log('Failure performing gene search:', err);
+    logger.error('Failure performing gene search:', err);
     res.status(400).send(err.message || err.details || 'An unknown error occurred.');
   }
 });
@@ -47,7 +49,7 @@ geneSearchRouter.get('/variant', async (req, res) => {
   try {
     const { q } = req.query;
     if (!q) {
-      console.log('Could not search genomic variants, no query term provided:', q);
+      logger.error('Could not search genomic variants, no query term provided:', q);
       res.status(400).send(`Could not search genomic variants, no query term provided.`);
       return;
     }
@@ -68,7 +70,7 @@ geneSearchRouter.get('/variant', async (req, res) => {
     const genes = _.get(response, 'body.hits.hits', []).map((i) => i._source);
     res.status(200).json({ genes });
   } catch (err) {
-    console.log('Failure performing genomic variants search:', err);
+    logger.error('Failure performing genomic variants search:', err);
     res.status(500).send(err.message || err.details || 'An unknown error occurred.');
   }
 });

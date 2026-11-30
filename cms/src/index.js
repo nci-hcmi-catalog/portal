@@ -62,6 +62,11 @@ process.on('unhandledRejection', (reason, promise) => {
   logger.warn({ ...message, ...promise }, 'Unhandled Promise Rejection');
 });
 
+process.on('uncaughtException', (err, origin) => {
+  logger.error(err, 'Uncaught Exception', origin);
+  process.exit(1);
+});
+
 // Connect to database
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/test');
 
