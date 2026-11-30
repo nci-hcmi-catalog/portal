@@ -37,6 +37,7 @@ const getClient = (pm2config) => {
         },
         'OpenSearch Client Error',
       );
+      throw err;
     }
   });
 
