@@ -3,13 +3,14 @@ import type { ConfigsObject, ExtendedConfigs, FacetsConfigs, MatchBoxConfigs, Ta
 import 'babel-polyfill';
 import bodyParser from 'body-parser';
 import cors from 'cors';
-import express, { type NextFunction, type Request, type Response } from 'express';
+import express from 'express';
 import expressSanitizer from 'express-sanitizer';
 import helmet from 'helmet';
 import { Server } from 'http';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as path from 'path';
+import pinoHttp from 'pino-http';
 
 import baseConfig from '../../elasticsearch/arranger_metadata/base.json' with { type: 'json' };
 import extendedConfigFile from '../../elasticsearch/arranger_metadata/extended.json' with { type: 'json' };
@@ -17,28 +18,18 @@ import facetsConfigFile from '../../elasticsearch/arranger_metadata/facets.json'
 import matchboxConfigFile from '../../elasticsearch/arranger_metadata/matchbox.json' with { type: 'json' };
 import tableConfigFile from '../../elasticsearch/arranger_metadata/table.json' with { type: 'json' };
 
-import pinoHttp from 'pino-http';
 import dataExportRouter from './dataExport.js';
 import healthRouter from './health.js';
 import lastUpdatedRouter from './lastUpdated.js';
-import getLogger from './logger.js';
+import getLogger, { getErrorLogger, getQueryLogger } from './logger.js';
 import pm2 from './pm2.ts';
 import searchRouter from './search.js';
 import getClient from './services/searchClient.ts';
 
 // Logging & Error Handling
 const logger = getLogger('API root');
-const errorHandler = (err: unknown, req: Request, res: Response, next: NextFunction) => {
-  if (res.headersSent) {
-    return next(err);
-  }
-  const statusCode = err?.statusCode || 500;
-  logger.error(err); 
-  res.status(statusCode).json({
-    status: 'error',
-    message: err?.message || 'Internal Server Error',
-  });
-};
+const errorHandler = getErrorLogger(logger)
+const logGraphQLResolver = getQueryLogger(logger);
 
 process.on('unhandledRejection', (reason, promise) => {
   const err = reason instanceof Error ? { err: reason } : { reason };
@@ -65,6 +56,10 @@ app.use(
       if (err || res.statusCode >= 500) return 'error';
       if (res.statusCode >= 400) return 'warn';
       return 'info';
+    },
+    customProps: (req) => {
+      const operationName = req.body?.operationName || req.query?.operationName;
+      return {operationName};
     },
     transport: {
       target: 'pino-pretty',
@@ -110,8 +105,15 @@ const configs: Partial<ConfigsObject<ArrangerBaseContext>> = {
   table: tableConfigs
 };
 const esClient = getClient(pm2);
+const options = {
+  configs,
+  esClient: wrapOpenSearchClient(esClient),
+  graphqlOptions: {
+    context: (req) => ({ requestId: req.id }),
+    middleware: [logGraphQLResolver]}
+};
 
-ArrangerRouter({ configs, esClient: wrapOpenSearchClient(esClient) }).then((router) => {
+ArrangerRouter(options).then((router) => {
   app.use(router);
   app.use('/last-updated', lastUpdatedRouter);
   app.use('/health', healthRouter);

@@ -21,7 +21,7 @@ import {
   validateUserRequest,
   validateYup,
 } from './hooks.js';
-import getLogger from './logger.js';
+import getLogger, { getErrorLogger } from './logger.js';
 import {
   actionRouter,
   authRouter,
@@ -41,17 +41,7 @@ import User from './schemas/user.js';
 
 // Logging & Error Handling
 const logger = getLogger('CMS root');
-const errorHandler = (err, req, res, next) => {
-  if (res.headersSent) {
-    return next(err);
-  }
-  const statusCode = err?.statusCode || 500;
-  logger.error(err);
-  res.status(statusCode).json({
-    status: 'error',
-    message: err?.message || 'Internal Server Error',
-  });
-};
+const errorHandler = getErrorLogger(logger);
 
 process.on('unhandledRejection', (reason, promise) => {
   const err = reason instanceof Error ? { err: reason } : { reason };

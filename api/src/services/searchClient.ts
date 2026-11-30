@@ -37,8 +37,8 @@ const getClient = (pm2Configs: PM2Config | undefined) => {
       logger.error(
         {
           message: err.message,
-          statusCode: err?.statusCode,
-          meta: err?.meta,
+          statusCode: err.statusCode,
+          meta: err.meta,
         },
         'OpenSearch Client Error',
       );
