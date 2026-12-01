@@ -73,18 +73,12 @@ const matchedModelsRestifyRouter = express.Router();
 const userRouter = express.Router();
 app.use(
   pinoHttp({
+    logger: getLogger('CMS HTTP'),
     customProps: (req) => ({ user: getLoggedInUser(req).user_email }),
     customLogLevel: (_req, res, err) => {
       if (err || res.statusCode >= 500) return 'error';
       if (res.statusCode >= 400) return 'warn';
       return 'info';
-    },
-    transport: {
-      target: 'pino-pretty',
-      options: {
-        translateTime: 'SYS:standard',
-        colorize: true,
-      },
     },
   }),
 );

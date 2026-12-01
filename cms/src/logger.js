@@ -15,7 +15,26 @@ export const getErrorLogger = (errorLogger) => (err, req, res, next) => {
 const logger = pino({
   level: process.env.LOG_LEVEL || 'info',
   transport: {
-    target: 'pino-pretty',
+    targets: [
+      {
+        target: 'pino-pretty',
+        level: 'trace',
+        options: {
+          destination: 1, // stdout: trace through warn
+          translateTime: 'SYS:standard',
+          colorize: true,
+        },
+      },
+      {
+        target: 'pino-pretty',
+        level: 'error',
+        options: {
+          destination: 2, // stderr: error and fatal
+          translateTime: 'SYS:standard',
+          colorize: true,
+        },
+      },
+    ],
     options: {
       translateTime: 'SYS:standard',
       colorize: true,

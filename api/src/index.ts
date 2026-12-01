@@ -3,7 +3,7 @@ import type { ConfigsObject, ExtendedConfigs, FacetsConfigs, MatchBoxConfigs, Ta
 import 'babel-polyfill';
 import bodyParser from 'body-parser';
 import cors from 'cors';
-import express from 'express';
+import express, { type Request } from 'express';
 import expressSanitizer from 'express-sanitizer';
 import helmet from 'helmet';
 import { Server } from 'http';
@@ -52,6 +52,7 @@ const __dirname = dirname(__filename);
 // Server Configuration
 app.use(
   pinoHttp({
+    logger: getLogger('API HTTP'),
     customLogLevel: (_req, res, err) => {
       if (err || res.statusCode >= 500) return 'error';
       if (res.statusCode >= 400) return 'warn';
@@ -60,13 +61,6 @@ app.use(
     customProps: (req) => {
       const operationName = req.body?.operationName || req.query?.operationName;
       return {operationName};
-    },
-    transport: {
-      target: 'pino-pretty',
-      options: {
-        translateTime: 'SYS:standard',
-        colorize: true,
-      },
     },
   }),
 );
@@ -109,7 +103,7 @@ const options = {
   configs,
   esClient: wrapOpenSearchClient(esClient),
   graphqlOptions: {
-    context: (req) => ({ requestId: req.id }),
+    context: (req: Request) => ({ requestId: req.id }),
     middleware: [logGraphQLResolver]}
 };
 
