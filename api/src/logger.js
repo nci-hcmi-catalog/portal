@@ -24,13 +24,7 @@ export const getQueryLogger = (queryLogger) => async (resolve, root, args, conte
   };
 
   try {
-    const result = await resolve(root, args, context, info);
-    const durationMs = Math.round(performance.now() - startedAt);
-    if (!info.path.prev) {
-      queryLogger.info({ ...metadata, durationMs }, 'GraphQL root field completed');
-    }
-
-    return result;
+    return await resolve(root, args, context, info);
   } catch (err) {
     const durationMs = Math.round(performance.now() - startedAt);
     queryLogger.error({ err, ...metadata, durationMs }, 'GraphQL resolver failed');

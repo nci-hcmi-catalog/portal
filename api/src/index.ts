@@ -58,10 +58,9 @@ app.use(
       if (res.statusCode >= 400) return 'warn';
       return 'info';
     },
-    customProps: (req) => {
-      const operationName = req.body?.operationName || req.query?.operationName;
-      return {operationName};
-    },
+    customProps: (req) => ({
+       operationName : req.body?.operationName || req.query?.operationName
+    }),
   }),
 );
 app.use(helmet());
