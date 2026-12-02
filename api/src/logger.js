@@ -1,4 +1,5 @@
 import pino from 'pino';
+import pm2 from './pm2.js';
 
 export const getErrorLogger = (errorLogger) => (err, req, res, next) => {
   if (res.headersSent) {
@@ -6,9 +7,10 @@ export const getErrorLogger = (errorLogger) => (err, req, res, next) => {
   }
   const statusCode = err?.statusCode || 500;
   errorLogger.error(err);
+  const message = statusCode >= 500 ? 'Internal Server Error' : err?.message;
   res.status(statusCode).json({
     status: 'error',
-    message: err?.message || 'Internal Server Error',
+    message,
   });
 };
 
@@ -36,8 +38,11 @@ export const getQueryLogger = (queryLogger) => async (resolve, root, args, conte
   }
 };
 
+const NODE_ENV = process.env.LOG_LEVEL || pm2.NODE_ENV || 'dev';
+const LOG_LEVEL = process.env.LOG_LEVEL || pm2.LOG_LEVEL || 'info';
+
 const logger = pino({
-  level: process.env.LOG_LEVEL || 'info',
+  level: LOG_LEVEL,
   transport: {
     targets: [
       {
@@ -46,7 +51,7 @@ const logger = pino({
         options: {
           destination: 1, // stdout: trace through warn
           translateTime: 'SYS:standard',
-          colorize: true,
+          colorize: NODE_ENV === 'dev' ? true : false,
         },
       },
       {
@@ -55,15 +60,11 @@ const logger = pino({
         options: {
           destination: 2, // stderr: error and fatal
           translateTime: 'SYS:standard',
-          colorize: true,
+          colorize: NODE_ENV === 'dev' ? true : false,
         },
       },
     ],
     dedupe: true,
-    options: {
-      translateTime: 'SYS:standard',
-      colorize: true,
-    },
   },
 });
 

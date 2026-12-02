@@ -6,9 +6,10 @@ export const getErrorLogger = (errorLogger) => (err, req, res, next) => {
   }
   const statusCode = err?.statusCode || 500;
   errorLogger.error(err);
+  const message = statusCode >= 500 ? 'Internal Server Error' : err?.message;
   res.status(statusCode).json({
     status: 'error',
-    message: err?.message || 'Internal Server Error',
+    message,
   });
 };
 
