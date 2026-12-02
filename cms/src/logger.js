@@ -35,6 +35,7 @@ const logger = pino({
         },
       },
     ],
+    dedupe: true,
     options: {
       translateTime: 'SYS:standard',
       colorize: true,

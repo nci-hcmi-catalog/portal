@@ -3,16 +3,16 @@ import qs from 'qs';
 import { PassThrough } from 'stream';
 
 import decompress from 'decompress';
-import zlib from 'zlib';
 import _ from 'lodash';
+import zlib from 'zlib';
 
 import getLogger from '../../logger.js';
 
 import {
-  GDC_MODEL_STATES,
+  FETCH_MODEL_FILE_DATA_QUERY,
   GDC_CANCER_MODEL_SAMPLE_TYPES,
   GDC_GRAPHQL_BASE_URL,
-  FETCH_MODEL_FILE_DATA_QUERY,
+  GDC_MODEL_STATES,
 } from './gdcConstants.js';
 
 const { get, flattenDeep, intersection, isEmpty } = _;
@@ -20,10 +20,13 @@ const logger = getLogger('services/gdc-importer/mafFiles');
 
 export const fetchModelFileData = async (modelNames) => {
   if (!Array.isArray(modelNames) || !modelNames.length) {
-    logger.error('fetchModelFileData failed due to invalid input. `modelNames` must be an array.', {
-      modelNames,
-      time: Date.now(),
-    });
+    logger.error(
+      {
+        modelNames,
+        time: Date.now(),
+      },
+      'fetchModelFileData failed due to invalid input. `modelNames` must be an array.',
+    );
     return {};
   }
 

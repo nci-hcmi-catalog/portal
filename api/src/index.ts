@@ -33,12 +33,12 @@ const logGraphQLResolver = getQueryLogger(logger);
 
 process.on('unhandledRejection', (reason, promise) => {
   const err = reason instanceof Error ? { err: reason } : { reason };
-  logger.error(err, `Unhandled Rejection`, promise);
+  logger.error({err, promise}, `Unhandled Rejection`);
   process.exit(1);
 });
 
 process.on('uncaughtException', (err, origin) => {
-  logger.error(err, 'Uncaught Exception', origin);
+  logger.error({err, origin}, 'Uncaught Exception');
   process.exit(1);
 });
 
