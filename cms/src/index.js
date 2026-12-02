@@ -46,7 +46,6 @@ const errorHandler = getErrorLogger(logger);
 process.on('unhandledRejection', (reason, promise) => {
   const err = reason instanceof Error ? { err: reason } : { reason };
   logger.error({ err, promise }, `Unhandled Rejection`);
-  process.exit(1);
 });
 
 process.on('uncaughtException', (err, origin) => {
@@ -74,6 +73,7 @@ const userRouter = express.Router();
 app.use(
   pinoHttp({
     logger: getLogger('CMS HTTP'),
+    redact: ['req.headers.authorization', 'req.headers.cookie'],
     customProps: (req) => ({ user: getLoggedInUser(req).user_email }),
     customLogLevel: (_req, res, err) => {
       if (err || res.statusCode >= 500) return 'error';

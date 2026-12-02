@@ -34,7 +34,6 @@ const logGraphQLResolver = getQueryLogger(logger);
 process.on('unhandledRejection', (reason, promise) => {
   const err = reason instanceof Error ? { err: reason } : { reason };
   logger.error({err, promise}, `Unhandled Rejection`);
-  process.exit(1);
 });
 
 process.on('uncaughtException', (err, origin) => {
@@ -53,6 +52,7 @@ const __dirname = dirname(__filename);
 app.use(
   pinoHttp({
     logger: getLogger('API HTTP'),
+    redact: ['req.headers.authorization', 'req.headers.cookie'],
     customLogLevel: (_req, res, err) => {
       if (err || res.statusCode >= 500) return 'error';
       if (res.statusCode >= 400) return 'warn';

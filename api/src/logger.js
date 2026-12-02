@@ -1,5 +1,5 @@
 import pino from 'pino';
-import pm2 from './pm2.js';
+import pm2 from './pm2.ts';
 
 export const getErrorLogger = (errorLogger) => (err, req, res, next) => {
   if (res.headersSent) {
