@@ -38,7 +38,7 @@ export const getQueryLogger = (queryLogger) => async (resolve, root, args, conte
   }
 };
 
-const NODE_ENV = process.env.LOG_LEVEL || pm2.NODE_ENV || 'dev';
+const NODE_ENV = process.env.NODE_ENV || pm2.NODE_ENV || 'dev';
 const LOG_LEVEL = process.env.LOG_LEVEL || pm2.LOG_LEVEL || 'info';
 
 const logger = pino({
