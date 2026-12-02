@@ -73,7 +73,7 @@ const userRouter = express.Router();
 app.use(
   pinoHttp({
     logger: getLogger('CMS HTTP'),
-    redact: ['req.headers.authorization', 'req.headers.cookie'],
+    redact: ['req.headers.authorization', 'req.headers.cookie', `req.headers[${USER_EMAIL}]`],
     customProps: (req) => ({ user: getLoggedInUser(req).user_email }),
     customLogLevel: (_req, res, err) => {
       if (err || res.statusCode >= 500) return 'error';
