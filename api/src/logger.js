@@ -1,4 +1,5 @@
 import pino from 'pino';
+
 import pm2 from './pm2.ts';
 
 export const getErrorLogger = (errorLogger) => (err, req, res, next) => {
@@ -35,26 +36,28 @@ export const getQueryLogger = (queryLogger) => async (resolve, root, args, conte
 const NODE_ENV = process.env.NODE_ENV || pm2.NODE_ENV || 'dev';
 const LOG_LEVEL = process.env.LOG_LEVEL || pm2.LOG_LEVEL || 'info';
 
+const isDev = NODE_ENV === 'dev';
+const target = isDev ? 'pino-pretty' : 'pino/file';
+const prettyOptions = isDev ? { colorize: true, translateTime: 'SYS:standard' } : {};
+
 const logger = pino({
   level: LOG_LEVEL,
   transport: {
     targets: [
       {
-        target: 'pino-pretty',
+        target,
         level: 'trace',
         options: {
           destination: 1, // stdout: trace through warn
-          translateTime: 'SYS:standard',
-          colorize: NODE_ENV === 'dev' ? true : false,
+          ...prettyOptions,
         },
       },
       {
-        target: 'pino-pretty',
+        target,
         level: 'error',
         options: {
           destination: 2, // stderr: error and fatal
-          translateTime: 'SYS:standard',
-          colorize: NODE_ENV === 'dev' ? true : false,
+          ...prettyOptions,
         },
       },
     ],

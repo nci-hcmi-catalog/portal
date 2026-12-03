@@ -24,12 +24,11 @@ healthRouter.get('/es', async (req, res) => {
     } else {
       const response = _.omit(status, 'meta');
       logger.error(response, 'Errors reported by Elasticsearch');
-      res.status(500).json({ error: 'Errors reported by Elasticsearch', response });
+      res.status(500).json({ error: 'Errors reported by Elasticsearch' });
     }
   } catch (e) {
-    const response = _.omit(e, 'meta.meta');
     logger.error(e, 'Error connecting to Elasticsearch');
-    res.status(500).json({ error: 'Error connecting to ElasticSearch', response });
+    res.status(500).json({ error: 'Error connecting to ElasticSearch' });
   }
 });
 

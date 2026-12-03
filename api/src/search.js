@@ -19,7 +19,7 @@ geneSearchRouter.get('/gene', async (req, res) => {
   try {
     const { q } = req.query;
     if (!q) {
-      logger.warn(q, 'Could not search genes, invalid query term provided:');
+      logger.warn({ q }, 'Could not search genes, invalid query term provided.');
       res.status(400).send(`Could not search genes, no query term provided.`);
       return;
     }
@@ -40,8 +40,8 @@ geneSearchRouter.get('/gene', async (req, res) => {
     const genes = _.get(response, 'body.hits.hits', []).map((i) => i._source);
     res.status(200).json({ genes });
   } catch (err) {
-    logger.error(err, 'Failure performing gene search:');
-    res.status(400).send(err.message || err.details || 'An unknown error occurred.');
+    logger.error(err, 'Failure performing gene search');
+    res.status(500).send('Failure performing gene search');
   }
 });
 
@@ -49,7 +49,7 @@ geneSearchRouter.get('/variant', async (req, res) => {
   try {
     const { q } = req.query;
     if (!q) {
-      logger.error(q, 'Could not search genomic variants, no query term provided:');
+      logger.warn({ q }, 'Could not search genomic variants, no query term provided.');
       res.status(400).send(`Could not search genomic variants, no query term provided.`);
       return;
     }
@@ -70,8 +70,8 @@ geneSearchRouter.get('/variant', async (req, res) => {
     const genes = _.get(response, 'body.hits.hits', []).map((i) => i._source);
     res.status(200).json({ genes });
   } catch (err) {
-    logger.error(err, 'Failure performing genomic variants search:');
-    res.status(500).send(err.message || err.details || 'An unknown error occurred.');
+    logger.error(err, 'Failure performing genomic variants search');
+    res.status(500).send('Failure performing genomic variants search');
   }
 });
 

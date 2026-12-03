@@ -45,7 +45,7 @@ const errorHandler = getErrorLogger(logger);
 
 process.on('unhandledRejection', (reason, promise) => {
   const err = reason instanceof Error ? { err: reason } : { reason };
-  logger.error({ err, promise }, `Unhandled Rejection`);
+  logger.error({ ...err, promise }, `Unhandled Rejection`);
 });
 
 process.on('uncaughtException', (err, origin) => {
