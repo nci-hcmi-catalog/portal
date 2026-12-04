@@ -7,7 +7,7 @@ import helmet from 'helmet';
 import { Server } from 'http';
 import methodOverride from 'method-override';
 import mongoose from 'mongoose';
-import pino from 'pino-http';
+import pinoHttp from 'pino-http';
 
 import isUserAuthorized, { USER_EMAIL, getLoggedInUser } from './helpers/authorizeUserAccess.js';
 import {
@@ -19,7 +19,7 @@ import {
   validateUserRequest,
   validateYup,
 } from './hooks.js';
-import getLogger from './logger.js';
+import getLogger, { getErrorLogger } from './logger.js';
 import pm2Config from './pm2.js';
 import {
   actionRouter,
@@ -38,34 +38,64 @@ import MatchedModels from './schemas/matchedModels.js';
 import Model from './schemas/model.js';
 import User from './schemas/user.js';
 
-const logger = getLogger('root');
+// Logging & Error Handling
+const logger = getLogger('CMS root');
+const errorHandler = getErrorLogger(logger);
+
+process.on('unhandledRejection', (reason, promise) => {
+  const err = reason instanceof Error ? { err: reason } : { reason };
+  logger.error({ ...err, promise }, `Unhandled Rejection`);
+});
+
+process.on('uncaughtException', (err, origin) => {
+  logger.error({ err, origin }, 'Uncaught Exception');
+  process.exit(1);
+});
+
+// pm2 Env
+const pm2Env = process.env.ENV;
+if (!pm2Env) {
+  throw new Error('No ENV value provided!');
+}
+const pm2ConfigGeneric =
+  (pm2Config && pm2Config.apps && pm2Config.apps[0] && pm2Config.apps[0].env) || {};
+const pm2ConfigForEnv =
+  (pm2Config && pm2Config.apps && pm2Config.apps[0] && pm2Config.apps[0][`env_${pm2Env}`]) || {};
+export const pm2 = { ...pm2ConfigGeneric, ...pm2ConfigForEnv };
+
+// Express Server
 const port = process.env.PORT || 8080;
 const app = express();
 const modelRouter = express.Router();
 const matchedModelsRestifyRouter = express.Router();
 const userRouter = express.Router();
-
-// Handle "unhandled" promise rejections
-process.on('unhandledRejection', (reason, promise) => {
-  const message = typeof reason === 'object' ? reason : {};
-  logger.warn({ ...message, ...promise }, 'Unhandled Promise Rejection');
-});
+app.use(
+  pinoHttp({
+    logger: getLogger('CMS HTTP'),
+    redact: ['req.headers.authorization', 'req.headers.cookie', `req.headers[${USER_EMAIL}]`],
+    customProps: (req) => ({ user: getLoggedInUser(req).user_email }),
+    customLogLevel: (_req, res, err) => {
+      if (err || res.statusCode >= 500) return 'error';
+      if (res.statusCode >= 400) return 'warn';
+      return 'info';
+    },
+  }),
+);
 
 // Connect to database
 mongoose.connect(
   pm2Config?.MONGODB_URI || process.env.MONGODB_URI || 'mongodb://localhost:27017/test',
 );
 
-// configure server
+// Configure server
 app.use(helmet());
+app.use(methodOverride());
+app.use(cors());
 
 // 20Mb needed when saving/publishing models with long variant lists.
 //  Max observed has been 1.5Mb for ~2k variants, but this was set higher
 //  to prevent support work later
 app.use(bodyParser.json({ limit: '20mb' }));
-
-app.use(methodOverride());
-app.use(cors());
 
 // HealthRouter must be added before the declaration for isUserAuthorized filter
 app.use('/api/v1/health', healthRouter);
@@ -84,7 +114,6 @@ if (pm2Config?.AUTH_ENABLED === 'true' || process.env.AUTH_ENABLED === 'true') {
     next();
   });
 }
-app.use(pino({ customProps: (req) => ({ user: getLoggedInUser(req).user_email }) }));
 
 // configure endpoints
 restify(modelRouter, Model, {
@@ -96,34 +125,30 @@ restify(modelRouter, Model, {
   outputFn,
   idProperty: 'name',
 });
-
 restify(matchedModelsRestifyRouter, MatchedModels);
-
-// configure endpoints
 restify(userRouter, User, {
   preCreate: validateUserRequest,
   preUpdate: validateUserRequest,
 });
 
-// get logged in user info
+app.use('/api/v1', data_sync_router);
+app.use('/api/v1/action', actionRouter);
+app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/bulk', bulkRouter);
+app.use('/api/v1/dictionary', dictionaryRouter);
+app.use('/api/v1/genomic-variants', variantsRouter);
+app.use('/api/v1/images', imagesRouter);
 app.get('/api/v1/loggedInUser', (req, res) => {
   res.json(getLoggedInUser(req));
 });
-
-app.use('/api/v1', data_sync_router);
-app.use('/api/v1/bulk', bulkRouter);
-app.use('/api/v1/dictionary', dictionaryRouter);
-app.use('/api/v1/images', imagesRouter);
-app.use('/api/v1/action', actionRouter);
-
-app.use('/api/v1/templates', templatesRouter);
-app.use('/api/v1/genomic-variants', variantsRouter);
-app.use('/api/v1/matches', matchedModelsActionsRouter);
-app.use('/api/v1/publish', publishRouter);
-app.use('/api/v1/auth', authRouter);
 app.use(matchedModelsRestifyRouter);
+app.use('/api/v1/matches', matchedModelsActionsRouter);
 app.use(modelRouter);
+app.use('/api/v1/publish', publishRouter);
+app.use('/api/v1/templates', templatesRouter);
 app.use(userRouter);
+// Express Error Middleware must be last: https://expressjs.com/en/4x/guide/error-handling/
+app.use(errorHandler);
 
 // start app
 const http = new Server(app);
