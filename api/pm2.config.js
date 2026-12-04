@@ -16,16 +16,19 @@ module.exports = {
       },
       env_dev: {
         NODE_ENV: 'dev',
+        DISABLE_GRAPHQL_INTROSPECTION: false,
         ES_URL: 'http://ncias-d2019-v:9200',
         LOG_LEVEL: 'debug',
       },
       env_staging: {
         NODE_ENV: 'staging',
+        DISABLE_GRAPHQL_INTROSPECTION: true,
         ES_URL: 'http://es.hcmi.cancercollaboratory.org:9200',
         LOG_LEVEL: 'info',
       },
       env_prd: {
         NODE_ENV: 'production',
+        DISABLE_GRAPHQL_INTROSPECTION: true,
         ES_URL: 'http://es.hcmi.cancercollaboratory.org:9200',
         LOG_LEVEL: 'info',
       },
