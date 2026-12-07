@@ -84,7 +84,7 @@ app.use(
 );
 
 // Connect to database
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/test');
+mongoose.connect(pm2?.MONGODB_URI || process.env.MONGODB_URI || 'mongodb://localhost:27017/test');
 
 // Configure server
 app.use(helmet());
@@ -99,7 +99,8 @@ app.use(bodyParser.json({ limit: '20mb' }));
 // HealthRouter must be added before the declaration for isUserAuthorized filter
 app.use('/api/v1/health', healthRouter);
 
-if (process.env.AUTH_ENABLED !== 'false') {
+const authEnabled = String(pm2.AUTH_ENABLED ?? process.env.AUTH_ENABLED) !== 'false';
+if (authEnabled) {
   app.use(async (req, res, next) => {
     const authorized = await isUserAuthorized(req);
     if (!authorized) {
