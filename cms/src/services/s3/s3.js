@@ -2,6 +2,9 @@
 //  Scripts executed directly and not run through babel have issues with import statements.
 
 import getLogger from '../../logger.js';
+import pm2 from '../../pm2.js';
+
+const logger = getLogger('services/s3');
 
 const {
   S3Client,
@@ -14,10 +17,8 @@ const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
 const { defaultProvider } = require('@aws-sdk/credential-provider-node');
 const uuid = require('uuid');
 
-const logger = getLogger('services/s3');
-
-const Bucket = process.env.S3_BUCKET;
-const region = process.env.S3_REGION;
+const Bucket = pm2.S3_BUCKET || process.env.S3_BUCKET;
+const region = pm2.S3_REGION || process.env.S3_REGION;
 
 const credentials = defaultProvider();
 const s3 = new S3Client({
