@@ -9,8 +9,6 @@ import methodOverride from 'method-override';
 import mongoose from 'mongoose';
 import pinoHttp from 'pino-http';
 
-import pm2Config from './../pm2.config.js';
-
 import isUserAuthorized, { USER_EMAIL, getLoggedInUser } from './helpers/authorizeUserAccess.js';
 import {
   outputFn,
@@ -22,6 +20,7 @@ import {
   validateYup,
 } from './hooks.js';
 import getLogger, { getErrorLogger } from './logger.js';
+import pm2Config from './pm2.js';
 import {
   actionRouter,
   authRouter,

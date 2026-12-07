@@ -1,23 +1,4 @@
-import fs from 'fs';
 import { google } from 'googleapis';
-
-import pm2 from './../../pm2';
-
-export const getAuthClient = (userToken) => {
-  const OAuth2Client = google.auth.OAuth2;
-  const TOKEN_PATH = 'token.json';
-
-  const client_id = pm2.CLIENT_ID || process.env.CLIENT_ID;
-  const client_secret = pm2.CLIENT_SECRET || process.env.CLIENT_SECRET;
-  const redirectUris = pm2.REDIRECT_URIS || process.env.REDIRECT_URIS;
-  const redirectUri = Array.isArray(redirectUris) ? redirectUris[0] : redirectUris?.split(',')[0];
-  const oAuth2Client = new OAuth2Client(client_id, client_secret, redirectUri);
-
-  const token = userToken || fs.readFileSync(TOKEN_PATH, 'utf8');
-  // TODO: validate token with google before proceeding
-  oAuth2Client.setCredentials(JSON.parse(token));
-  return oAuth2Client;
-};
 
 export const getSheetData = ({ authClient, spreadsheetId, sheetId }) => {
   const sheets = google.sheets({ version: 'v4', auth: authClient });
