@@ -2,7 +2,7 @@ import axios from 'axios';
 import qs from 'qs';
 import { PassThrough } from 'stream';
 
-import decompress from 'decompress';
+import decompress from '@xhmikosr/decompress';
 import _ from 'lodash';
 import zlib from 'zlib';
 
