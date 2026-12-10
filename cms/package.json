@@ -20,12 +20,12 @@
     "babel-polyfill": "^6.26.0",
     "cors": "^2.8.4",
     "csvtojson": "^2.0.14",
-    "decompress": "^4.2.1",
+    "@xhmikosr/decompress": "^10.2.2",
     "decompress-gz": "^0.0.1",
     "dotenv": "^5.0.1",
     "elasticsearch": "^16.6.0",
     "express": "^4.16.3",
-    "express-restify-mongoose": "^9.0.10",
+    "express-restify-mongoose": "^9.0.18",
     "fs": "^0.0.1-security",
     "google-auth-library": "^8.4.0",
     "googleapis": "100.0.0",
@@ -34,13 +34,13 @@
     "lodash": "^4.18.1",
     "map-stream": "^0.0.7",
     "method-override": "^2.3.10",
-    "mongoose": "^8.24.7",
+    "mongoose": "^8.24.13",
     "morgan": "^1.10.1",
-    "multer": "^2.1.1",
+    "multer": "^2.5.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "pino-pretty": "^13.2.0",
-    "sharp": "0.34.4",
+    "sharp": "^0.35.6",
     "tsv": "^0.2.0",
     "uuid": "^8.3.0",
     "yup": "1.7.1"
@@ -52,6 +52,6 @@
     "@babel/plugin-proposal-optional-chaining": "^7.2.0",
     "@babel/preset-env": "^7.2.3",
     "@babel/register": "^7.0.0",
-    "migrate-mongo": "8.2.2"
+    "migrate-mongo": "^8.2.3"
   }
 }
