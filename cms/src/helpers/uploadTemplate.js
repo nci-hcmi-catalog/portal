@@ -1,13 +1,13 @@
 import { google } from 'googleapis';
 
 import { getDictionary } from '../helpers/dictionary.js';
+import getLogger from '../logger.js';
 import {
-  variantTypes,
   variantAssessmentType,
   variantExpressionLevel,
+  variantTypes,
 } from '../schemas/constants.js';
 import Variant from '../schemas/variant.js';
-import getLogger from '../logger.js';
 
 const logger = getLogger('helpers/uploadTemplate');
 
@@ -118,7 +118,7 @@ export const createModelUploadTemplate = async (authClient) => {
   const response = await new Promise((resolve, reject) => {
     sheets.spreadsheets.create(spreadsheet, (err, data) => {
       if (err) {
-        logger.error('Error occured creating google sheet for models bulk upload template.');
+        logger.error(err, 'Error occured creating google sheet for models bulk upload template.');
         reject(err);
       } else {
         resolve(data);
@@ -217,7 +217,7 @@ export const createVariantUploadTemplate = async (authClient) => {
   const response = await new Promise((resolve, reject) => {
     sheets.spreadsheets.create(spreadsheet, (err, data) => {
       if (err) {
-        logger.error('Error occured creating google sheet for variants bulk upload template.');
+        logger.error(err, 'Error occured creating google sheet for variants bulk upload template.');
         reject(err);
       } else {
         resolve(data);

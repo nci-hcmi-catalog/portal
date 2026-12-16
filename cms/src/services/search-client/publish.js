@@ -1,15 +1,15 @@
 import _ from 'lodash';
 import mongoose from 'mongoose';
 
+import MatchUtils from '../../helpers/matchedModels.js';
+import { modelStatus } from '../../helpers/modelStatus.js';
+import getLogger from '../../logger.js';
 import Model from '../../schemas/model.js';
 import getPublishValidation from '../../validation/model.js';
-import { modelStatus } from '../../helpers/modelStatus.js';
-import MatchUtils from '../../helpers/matchedModels.js';
-import getLogger from '../../logger.js';
 
+import { updateGeneSearchIndicies } from './genomicVariants.js';
 import indexLastUpdated from './indexLastUpdated.js';
 import indexModel from './indexModel.js';
-import { updateGeneSearchIndicies } from './genomicVariants.js';
 
 const logger = getLogger('services/search-client/publish');
 
@@ -246,7 +246,7 @@ export const indexOneToES = async (filter) => {
       status: `Indexing successful with status: ${res.result}`,
     };
   } catch (err) {
-    logger.error('Error at indexOneToES', err);
+    logger.error(err, 'Error at indexOneToES');
     throw err;
   }
 };

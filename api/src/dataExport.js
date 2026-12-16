@@ -1,8 +1,8 @@
-import express from 'express';
-import bodyParser from 'body-parser';
-import expressSanitizer from 'express-sanitizer';
 import { dataStream } from '@overture-stack/arranger-graphql-router/download';
 import { getAllData } from '@overture-stack/arranger-graphql-router/utils';
+import bodyParser from 'body-parser';
+import express from 'express';
+import expressSanitizer from 'express-sanitizer';
 import JSZip from 'jszip';
 import map from 'map-stream';
 import through2 from 'through2';
@@ -35,13 +35,13 @@ dataExportRouter.post('/models', async (req, res) => {
     const params = req.body.params || '{}';
     const sanitizedParams = req.sanitize(params);
     const decodedParams = getParamsObj(decodeLessThanGreaterThan(sanitizedParams));
-    logger.debug(`params: ${JSON.stringify(decodedParams)}`);
     const { sqon } = decodedParams?.files?.[0] || { sqon: {} };
+    logger.debug(`params: ${JSON.stringify(decodedParams)}`);
 
     const genomicVariantData = {};
     const clinicalVariantData = {};
 
-    console.time('download');
+    const startTime = performance.now();
 
     /**
      * Collect Variant Data for all models, filtered by sqon
@@ -147,7 +147,8 @@ dataExportRouter.post('/models', async (req, res) => {
         res.end();
       })
       .on('finish', () => {
-        console.timeEnd('download');
+        const durationMs = Math.round(performance.now() - startTime);
+        logger.info({ durationMs }, 'Download completed');
       });
   } catch (error) {
     logger.error(error, 'Failure exporting model TSV');
